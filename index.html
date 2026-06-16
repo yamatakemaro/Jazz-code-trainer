@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIDI Test</title>
+<style>
+body{
+    font-family:-apple-system,sans-serif;
+    background:#111;
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+button{
+    font-size:22px;
+    padding:12px 24px;
+}
+#status{
+    margin-top:20px;
+    font-size:22px;
+}
+#notes{
+    margin-top:20px;
+    font-size:32px;
+    color:#7CFC00;
+}
+</style>
+</head>
+<body>
+<h1>MIDI Test</h1>
+<button id="connect">
+Connect MIDI
+</button>
+<div id="status">
+Not connected
+</div>
+<div id="notes">
+-
+</div>
+<script>
+const NOTE_NAMES = [
+"C","Db","D","Eb","E","F",
+"Gb","G","Ab","A","Bb","B"
+];
+function noteName(n){
+    const octave = Math.floor(n/12)-1;
+    return NOTE_NAMES[n%12] + octave;
+}
+document.getElementById("connect").onclick = async ()=>{
+    const status = document.getElementById("status");
+    const notes = document.getElementById("notes");
+    try{
+        if(!navigator.requestMIDIAccess){
+            status.textContent =
+            "Web MIDI not available";
+            return;
+        }
+        const midi =
+        await navigator.requestMIDIAccess();
+        const inputs =
+        [...midi.inputs.values()];
+        if(inputs.length===0){
+            status.textContent =
+            "No MIDI device found";
+            return;
+        }
+        status.textContent =
+        "Connected: " + inputs[0].name;
+        inputs.forEach(input=>{
+            input.onmidimessage = (e)=>{
+                const [statusByte,note,vel] =
+                e.data;
+                const type =
+                statusByte & 0xF0;
+                if(type===0x90 && vel>0){
+                    notes.textContent =
+                    noteName(note);
+                }
+            };
+        });
+    }catch(err){
+        status.textContent =
+        err.message;
+    }
+};
+</script>
+</body>
+</html>
