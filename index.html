@@ -48,6 +48,7 @@ function noteName(n){
     return NOTE_NAMES[n%12] + octave;
 }
 document.getElementById("connect").onclick = async ()=>{
+    alert("requestMIDIAccess = " + typeof navigator.requestMIDIAccess);
     const status = document.getElementById("status");
     const notes = document.getElementById("notes");
     try{
